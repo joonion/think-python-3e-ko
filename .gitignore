@@ -105,3 +105,4 @@ soln/quizzes/__pycache__/
 /.venv/
 AGENTS.md
 /translation/
+/_build/

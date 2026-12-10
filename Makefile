@@ -32,3 +32,7 @@ strip_outputs:
 # 0, 10 and 19 untested for as long as anyone can remember.
 tests: check_outputs
 	cd soln && pytest --nbmake --durations=5 chap*.ipynb
+
+.PHONY: html
+html:
+	$(PYTHON_INTERPRETER) web/build.py

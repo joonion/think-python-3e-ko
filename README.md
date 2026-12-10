@@ -46,6 +46,19 @@ python -m pip install -r requirements-dev.txt
 make tests
 ```
 
+### 한국어 HTML 미리보기
+
+같은 환경에서 다음 명령을 실행하고 브라우저에서 <http://localhost:8000/>을 연다.
+
+```sh
+make html
+python -m http.server 8000 --bind 127.0.0.1 --directory _build/html
+```
+
+목차에서 머리말과 1~19장을 열 수 있다. 미리보기는 원고에 저장된 예제 출력과 해설을 사용한다. 원고나 스타일을 수정하면 `make html`을 다시 실행한다.
+
+한글과 제목에는 Pretendard, 본문의 라틴 문자에는 Source Serif 4, 코드와 텍스트 출력에는 JuliaMono를 쓴다. 글꼴 파일과 각 라이선스는 [웹판 서체 디렉터리](web/static/fonts/)에 있다.
+
 ## 번역 환경 및 생성형 AI 활용
 
 Jupyter 노트북에서 원문과 번역문을 대조하고 Python 예제를 실행해 설명과 결과가 일치하는지 확인한다. 번역과 퇴고에 Codex를 활용하며, 최종 원고는 번역자가 검토한다.
