@@ -8,6 +8,11 @@ on:
     # Run on the first of every month
     - cron: "0 0 1 * *"
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the verified korean revision to Cloudflare Pages
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -79,7 +84,7 @@ jobs:
           PYTHON
 
       - name: Save the verified website
-        if: matrix.os == 'ubuntu-latest' && github.event_name == 'push' && github.ref == 'refs/heads/korean'
+        if: matrix.os == 'ubuntu-latest' && github.ref == 'refs/heads/korean' && (github.event_name == 'push' || inputs.publish == true)
         uses: actions/upload-artifact@v7
         with:
           name: korean-website
@@ -87,7 +92,7 @@ jobs:
           if-no-files-found: error
 
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/korean'
+    if: github.ref == 'refs/heads/korean' && (github.event_name == 'push' || inputs.publish == true)
     needs: tests
     runs-on: ubuntu-latest
     concurrency:
