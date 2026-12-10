@@ -8,11 +8,6 @@ on:
     # Run on the first of every month
     - cron: "0 0 1 * *"
   workflow_dispatch:
-    inputs:
-      publish:
-        description: Publish the verified korean revision to Cloudflare Pages
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -82,40 +77,3 @@ jobs:
           for font in fonts:
               assert Path(font).stat().st_size > 0, font
           PYTHON
-
-      - name: Save the verified website
-        if: matrix.os == 'ubuntu-latest' && github.ref == 'refs/heads/korean' && (github.event_name == 'push' || inputs.publish == true)
-        uses: actions/upload-artifact@v7
-        with:
-          name: korean-website
-          path: _build/html/
-          if-no-files-found: error
-
-  deploy:
-    if: github.ref == 'refs/heads/korean' && (github.event_name == 'push' || inputs.publish == true)
-    needs: tests
-    runs-on: ubuntu-latest
-    concurrency:
-      group: cloudflare-pages-production
-      cancel-in-progress: false
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: korean-website
-          path: _build/html
-      - name: Check production branch revision
-        id: revision
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          head_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/korean" --jq .object.sha)
-          if [[ "$head_sha" == "$GITHUB_SHA" ]]; then
-            echo "current=true" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Publish Korean edition to Cloudflare Pages
-        if: steps.revision.outputs.current == 'true'
-        uses: cloudflare/wrangler-action@v4
-        with:
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          command: pages deploy _build/html --project-name=think-python-3e-ko --branch=korean --commit-hash=${{ github.sha }}
