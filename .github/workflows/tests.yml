@@ -66,7 +66,17 @@ jobs:
           for number in {00..19}; do
             test -s "_build/html/chapters/chap${number}.html"
           done
-          test -s _build/html/static/typography.css
+          cd _build/html/static
+          test -s typography.css
+          python - <<'PYTHON'
+          import re
+          from pathlib import Path
+
+          fonts = re.findall(r'url\("([^"]+)"\)', Path("typography.css").read_text())
+          assert fonts, "No web fonts found in typography.css"
+          for font in fonts:
+              assert Path(font).stat().st_size > 0, font
+          PYTHON
 
       - name: Save the verified website
         if: matrix.os == 'ubuntu-latest' && github.event_name == 'push' && github.ref == 'refs/heads/korean'
