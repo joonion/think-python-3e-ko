@@ -59,11 +59,11 @@ python -m http.server 8000 --bind 127.0.0.1 --directory _build/html
 
 한글과 제목에는 Pretendard, 본문의 라틴 문자에는 Source Serif 4, 코드와 텍스트 출력에는 JuliaMono를 쓴다. 글꼴 파일과 각 라이선스는 [웹판 서체 디렉터리](web/static/fonts/)에 있다.
 
-## 한국어 웹판 배포
+## 한국어 웹판 검증과 배포
 
-[한국어 웹판](https://think-python-3e-ko.joonion.com)은 Cloudflare Pages에서 제공한다. [단축 주소](https://joonion.com/think-python-3e-ko)로도 접속할 수 있다.
+이 저장소의 GitHub Actions는 Python 3.12로 Linux, macOS, Windows에서 노트북을 검증한다. Linux에서는 `make html`로 미리보기를 빌드하고 목차, 장별 HTML과 글꼴 파일을 확인한다.
 
-`korean`에 푸시하면 GitHub Actions가 Python 3.12로 세 운영체제에서 노트북을 검증하고 Linux에서 `make html`로 웹판을 만든다. 모든 검증이 통과하면 해당 커밋의 `_build/html`을 Cloudflare Pages의 `think-python-3e-ko` 프로젝트에 게시한다. 같은 커밋을 다시 게시하려면 Actions에서 `tests` 워크플로의 `korean` 브랜치를 선택하고 `publish`를 켜서 실행한다. 배포 작업은 저장소 시크릿 `CLOUDFLARE_ACCOUNT_ID`와 `CLOUDFLARE_API_TOKEN`을 사용한다.
+[한국어 웹판](https://think-python-ko.joonion.com/)은 [think-python-ko 저장소의 배포 워크플로](https://github.com/joonion/think-python-ko/blob/korean/.github/workflows/deploy-cloudflare.yml)가 Cloudflare Pages에 게시한다. 번역 원고를 반영하려면 해당 워크플로에서 참조하는 이 저장소의 커밋을 갱신한다.
 
 `update.py`는 원서 출판용 스크립트이며 별도 저장소의 빌드와 푸시를 수행한다. 한국어판 미리보기에는 `make html`을 사용한다.
 
