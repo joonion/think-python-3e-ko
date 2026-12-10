@@ -13,3 +13,11 @@
 {% include 'byline.html.j2' %}
 {{ super() }}
 {% endblock body_footer %}
+
+{% block data_png scoped %}
+{% if cell.metadata.image_alt %}
+{{ super() | replace('<img ', '<img alt="' ~ (cell.metadata.image_alt | forceescape) ~ '" ', 1) }}
+{% else %}
+{{ super() }}
+{% endif %}
+{% endblock data_png %}

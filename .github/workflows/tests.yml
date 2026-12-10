@@ -2,12 +2,19 @@ name: tests
 
 on:
   push:
-    branches: [v3]
+    branches: [v3, korean]
   pull_request:
   schedule:
     # Run on the first of every month
     - cron: "0 0 1 * *"
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   tests:
@@ -50,3 +57,50 @@ jobs:
         shell: bash
         run: |
           make tests
+
+      - name: Build Korean HTML
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          make html
+          test -s _build/html/index.html
+          for number in {00..19}; do
+            test -s "_build/html/chapters/chap${number}.html"
+          done
+          test -s _build/html/static/typography.css
+
+      - name: Save the verified website
+        if: matrix.os == 'ubuntu-latest' && github.event_name == 'push' && github.ref == 'refs/heads/korean'
+        uses: actions/upload-artifact@v7
+        with:
+          name: korean-website
+          path: _build/html/
+          if-no-files-found: error
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/korean'
+    needs: tests
+    runs-on: ubuntu-latest
+    concurrency:
+      group: cloudflare-pages-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: korean-website
+          path: _build/html
+      - name: Check production branch revision
+        id: revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/korean" --jq .object.sha)
+          if [[ "$head_sha" == "$GITHUB_SHA" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish Korean edition to Cloudflare Pages
+        if: steps.revision.outputs.current == 'true'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          command: pages deploy _build/html --project-name=think-python-3e-ko --branch=korean --commit-hash=${{ github.sha }}

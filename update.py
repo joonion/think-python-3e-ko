@@ -64,6 +64,12 @@ def main():
                         help="skip `make tests`")
     args = parser.parse_args()
 
+    # Check the upstream publishing layout before modifying files or pushing.
+    for directory in (BOOK / "chapters", BOOK / "blank", BOOK / "quizzes", BOOK / "jb", BOOK):
+        if not (directory / "build.sh").is_file():
+            sys.exit(f"Missing upstream publishing script: {directory / 'build.sh'}. "
+                     "Use 'make html' to build the Korean website.")
+
     banner("STEP 1: check and test the solution notebooks")
     if args.skip_tests:
         print("skipping `make tests` at your request; running the outputs check only")

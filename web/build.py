@@ -5,6 +5,7 @@ import re
 import shutil
 
 import nbformat
+from bs4 import BeautifulSoup
 from jinja2 import Environment, FileSystemLoader
 from nbconvert import HTMLExporter
 from traitlets.config import Config
@@ -12,6 +13,24 @@ from traitlets.config import Config
 WEB = Path(__file__).resolve().parent
 ROOT = WEB.parent
 OUTPUT = ROOT / "_build" / "html"
+
+
+def unique_heading_links(html):
+    page = BeautifulSoup(html, "html.parser")
+    reserved = {element["id"] for element in page.select("[id]")}
+    seen = set()
+    for link in page.select("a.anchor-link"):
+        heading = link.parent
+        slug = heading["id"]
+        if slug in seen:
+            suffix = 2
+            while f"{slug}-{suffix}" in reserved:
+                suffix += 1
+            heading["id"] = f"{slug}-{suffix}"
+            link["href"] = "#" + heading["id"]
+            reserved.add(heading["id"])
+        seen.add(slug)
+    return str(page)
 
 
 def main():
@@ -60,7 +79,7 @@ def main():
         notebook.metadata.title = title
         html, _ = exporter.from_notebook_node(notebook)
         (OUTPUT / "chapters" / path.with_suffix(".html").name).write_text(
-            html, encoding="utf-8"
+            unique_heading_links(html), encoding="utf-8"
         )
 
     env = Environment(loader=FileSystemLoader(WEB), autoescape=True)
