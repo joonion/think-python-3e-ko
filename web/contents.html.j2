@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Think Python 3판 · 목차</title>
+  <link rel="stylesheet" href="static/typography.css">
+</head>
+<body class="contents">
+  <main>
+    <h1>Think Python 3판</h1>
+    <nav aria-label="전체 목차">
+      <ul>
+        {% for path, title in chapters %}
+        <li><a href="chapters/{{ path.stem }}.html">{{ title }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </main>
+  {% include "byline.html.j2" %}
+</body>
+</html>
